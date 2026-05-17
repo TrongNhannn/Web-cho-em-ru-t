@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>🌿 Tính Liều Thuốc cho em ruột</title>
+<title>🌿 Tính Liều Thuốc</title>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -118,14 +118,124 @@
     padding: 4px 0; border-top: 1px solid rgba(255,255,255,0.1);
   }
   .ing-result strong { color: #fff; }
+
+  /* Help button */
+  .btn-help {
+    display: inline-flex; align-items: center; gap: 5px;
+    background: #d8f3dc; color: #2d6a4f; border: none;
+    border-radius: 99px; padding: 6px 14px; font-size: 0.8rem;
+    font-weight: 600; cursor: pointer; margin-top: 10px;
+    transition: background .15s;
+  }
+  .btn-help:hover { background: #b7e4c7; }
+
+  /* Modal overlay */
+  .modal-overlay {
+    display: none; position: fixed; inset: 0;
+    background: rgba(0,0,0,0.45); z-index: 999;
+    align-items: center; justify-content: center;
+    padding: 20px;
+  }
+  .modal-overlay.show { display: flex; }
+
+  .modal {
+    background: #fff; border-radius: 18px; padding: 24px;
+    max-width: 480px; width: 100%; max-height: 85vh;
+    overflow-y: auto; position: relative;
+    box-shadow: 0 12px 48px rgba(0,0,0,0.2);
+    animation: popIn .2s ease;
+  }
+  @keyframes popIn {
+    from { transform: scale(.94); opacity: 0; }
+    to   { transform: scale(1);   opacity: 1; }
+  }
+
+  .modal-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 18px;
+  }
+  .modal-title { font-size: 1.05rem; font-weight: 700; color: #2d6a4f; }
+  .btn-close {
+    background: #f0faf3; border: none; border-radius: 99px;
+    width: 30px; height: 30px; font-size: 1rem; cursor: pointer;
+    color: #6b8f71; display: flex; align-items: center; justify-content: center;
+    transition: background .15s;
+  }
+  .btn-close:hover { background: #d8f3dc; }
+
+  .guide-section { margin-bottom: 16px; }
+  .guide-section h3 {
+    font-size: 0.82rem; font-weight: 700; color: #2d6a4f;
+    text-transform: uppercase; letter-spacing: .5px;
+    margin-bottom: 8px; padding-bottom: 6px;
+    border-bottom: 1.5px solid #d8f3dc;
+  }
+  .guide-section p, .guide-section li {
+    font-size: 0.875rem; color: #3a5a47; line-height: 1.6;
+  }
+  .guide-section ul { padding-left: 18px; }
+  .guide-section li { margin-bottom: 4px; }
+  .guide-section .example {
+    background: #f0faf3; border-radius: 10px; padding: 10px 14px;
+    margin-top: 8px; font-size: 0.83rem; color: #2d6a4f;
+    border-left: 3px solid #52b788;
+  }
+  .guide-section .example b { display: block; margin-bottom: 2px; }
 </style>
 </head>
 <body>
+
+<!-- Modal hướng dẫn -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">📖 Hướng dẫn sử dụng</span>
+      <button class="btn-close" onclick="toggleModal()">✕</button>
+    </div>
+
+    <div class="guide-section">
+      <h3>1. Nhập đơn thuốc</h3>
+      <ul>
+        <li>Gõ <b>tên đơn</b> vào ô trên cùng (vd: Anh Trung)</li>
+        <li>Bấm <b>＋ Thêm thành phần</b> → điền tên thuốc, lượng, đơn vị</li>
+        <li>Nhập <b>Tổng lít / đơn</b> — số lít nước của đơn gốc (vd: 500)</li>
+        <li>Bấm <b>×</b> để xoá thành phần, <b>🗑</b> để xoá cả đơn</li>
+      </ul>
+    </div>
+
+    <div class="guide-section">
+      <h3>2. Nhiều đơn cùng lúc</h3>
+      <ul>
+        <li>Bấm <b>＋ Thêm đơn thuốc</b> để thêm đơn thứ 2, 3...</li>
+        <li>Mỗi đơn có hệ số tính riêng biệt</li>
+      </ul>
+    </div>
+
+    <div class="guide-section">
+      <h3>3. Nhập lít thực tế & tính</h3>
+      <ul>
+        <li>Điền số lít nước thực tế vào ô <b>💧</b></li>
+        <li>Bấm <b>Tính Liều Lượng →</b> để xem kết quả</li>
+      </ul>
+    </div>
+
+    <div class="guide-section">
+      <h3>Ví dụ</h3>
+      <div class="example">
+        <b>Đơn gốc 500 lít — thực tế có 1000 lít → hệ số 2×</b>
+        Boyamet: 1 chai × 2 = <b>2 chai</b><br>
+        Cogador: 3 gói × 2 = <b>6 gói</b><br>
+        F95: 250ml × 2 = <b>500 ml</b>
+      </div>
+    </div>
+  </div>
+</div>
 
 <div class="header">
   <div class="emoji">🌿</div>
   <h1>Tính Liều Thuốc</h1>
   <p>Nhập đơn → lít thực tế → xem kết quả</p>
+  <button class="btn-help" onclick="toggleModal()">❓ Hướng dẫn</button>
 </div>
 
 <div id="prescriptions"></div>
@@ -250,6 +360,13 @@ function calculate() {
   const el = document.getElementById("results");
   el.classList.add("show");
   el.scrollIntoView({ behavior:"smooth" });
+}
+
+function toggleModal() {
+  document.getElementById("modalOverlay").classList.toggle("show");
+}
+function closeModal(e) {
+  if (e.target === document.getElementById("modalOverlay")) toggleModal();
 }
 
 // Ví dụ mặc định
