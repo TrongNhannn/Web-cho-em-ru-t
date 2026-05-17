@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🌿 Tính Liều Thuốc cho em ruột</title>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Be Vietnam Pro', sans-serif;
+    background: #f0faf3;
+    color: #1b3a2c;
+    min-height: 100vh;
+    padding: 24px 16px 56px;
+  }
+  input, select, button { font-family: inherit; }
+  ::placeholder { color: #a0bfa8; }
+
+  .header { text-align: center; margin-bottom: 28px; }
+  .header .emoji { font-size: 28px; margin-bottom: 4px; }
+  .header h1 { font-size: 1.4rem; font-weight: 700; color: #2d6a4f; }
+  .header p { font-size: 0.82rem; color: #6b8f71; margin-top: 4px; }
+
+  .card {
+    background: #fff; border-radius: 14px;
+    box-shadow: 0 4px 20px rgba(45,106,79,0.08);
+    padding: 18px; margin-bottom: 14px;
+  }
+
+  .rx-header { display: flex; align-items: center; gap: 8px; margin-bottom: 14px; }
+  .rx-name-input {
+    flex: 1; border: none; background: transparent;
+    font-size: 1rem; font-weight: 600; color: #2d6a4f; outline: none; padding: 0;
+  }
+  .badge {
+    background: #d8f3dc; color: #2d6a4f; border-radius: 99px;
+    font-size: 0.72rem; font-weight: 600; padding: 3px 10px; white-space: nowrap;
+  }
+  .btn-delete-rx {
+    background: none; border: none; color: #e07777;
+    font-size: 1.1rem; cursor: pointer; padding: 0 2px; line-height: 1;
+  }
+
+  .ing-row {
+    display: grid; grid-template-columns: 1fr 80px 80px 32px;
+    gap: 6px; align-items: center; margin-bottom: 8px;
+  }
+  .inp {
+    width: 100%; border: 1.5px solid #c5e8cf; border-radius: 8px;
+    padding: 8px 10px; font-size: 0.88rem; color: #1b3a2c;
+    background: #f0faf3; outline: none; transition: border-color .2s;
+  }
+  .inp:focus { border-color: #52b788; }
+  select.inp { padding: 7px 4px; }
+  .btn-del-ing {
+    background: none; border: none; color: #ccc;
+    cursor: pointer; font-size: 1.1rem; line-height: 1; text-align: center;
+  }
+  .btn-del-ing:hover { color: #e07777; }
+
+  .btn-add-ing {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: none; border: 1.5px dashed #52b788; color: #2d6a4f;
+    border-radius: 8px; padding: 7px 12px; font-size: 0.82rem; cursor: pointer;
+    margin-top: 4px; transition: background .15s;
+  }
+  .btn-add-ing:hover { background: #d8f3dc; }
+
+  .total-row {
+    display: flex; align-items: center; gap: 10px;
+    background: #d8f3dc; border-radius: 10px;
+    padding: 10px 14px; margin-top: 12px;
+  }
+  .total-row .lbl { flex: 1; font-size: 0.85rem; font-weight: 500; color: #2d6a4f; }
+  .total-row .inp { max-width: 90px; background: #fff; }
+  .total-row .unit { font-size: 0.82rem; font-weight: 600; color: #2d6a4f; }
+
+  .btn-add-rx {
+    display: block; width: 100%; background: none;
+    border: 2px dashed #52b788; color: #2d6a4f;
+    border-radius: 14px; padding: 13px; font-size: 0.9rem;
+    font-weight: 600; cursor: pointer; margin-bottom: 20px; transition: background .15s;
+  }
+  .btn-add-rx:hover { background: #d8f3dc; }
+
+  .actual-title { font-size: 0.95rem; font-weight: 600; color: #2d6a4f; margin-bottom: 10px; }
+  .actual-row { display: flex; align-items: center; gap: 10px; }
+  .actual-row .inp { max-width: 140px; }
+  .actual-row .unit { font-size: 0.85rem; font-weight: 600; color: #6b8f71; }
+
+  .btn-calc {
+    display: block; width: 100%; background: #2d6a4f; color: #fff;
+    border: none; border-radius: 14px; padding: 15px;
+    font-size: 1rem; font-weight: 700; cursor: pointer;
+    margin-bottom: 24px; letter-spacing: .3px; transition: background .15s, transform .1s;
+  }
+  .btn-calc:hover { background: #245c42; }
+  .btn-calc:active { transform: scale(.98); }
+
+  .results {
+    background: #2d6a4f; border-radius: 14px; padding: 20px;
+    box-shadow: 0 6px 28px rgba(45,106,79,0.25); display: none;
+  }
+  .results.show { display: block; }
+  .results-label {
+    font-size: 0.8rem; font-weight: 600; color: #d8f3dc;
+    letter-spacing: 1px; text-transform: uppercase; margin-bottom: 16px;
+  }
+  .rx-result { margin-bottom: 18px; padding-bottom: 16px; border-bottom: 1px solid rgba(255,255,255,0.12); }
+  .rx-result:last-child { margin-bottom: 0; padding-bottom: 0; border-bottom: none; }
+  .rx-result-name { font-size: 0.88rem; font-weight: 600; color: #d8f3dc; margin-bottom: 6px; }
+  .rx-multiplier { font-size: 1.5rem; font-weight: 700; color: #fff; margin-bottom: 10px; }
+  .rx-multiplier span { font-size: 0.8rem; font-weight: 400; color: rgba(255,255,255,0.55); margin-left: 4px; }
+  .ing-result {
+    display: flex; justify-content: space-between;
+    font-size: 0.83rem; color: rgba(255,255,255,0.75);
+    padding: 4px 0; border-top: 1px solid rgba(255,255,255,0.1);
+  }
+  .ing-result strong { color: #fff; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="emoji">🌿</div>
+  <h1>Tính Liều Thuốc</h1>
+  <p>Nhập đơn → lít thực tế → xem kết quả</p>
+</div>
+
+<div id="prescriptions"></div>
+
+<button class="btn-add-rx" onclick="addRx()">＋ Thêm đơn thuốc</button>
+
+<div class="card">
+  <div class="actual-title">💧 Số lít nước thực tế</div>
+  <div class="actual-row">
+    <input type="number" id="actualWater" class="inp" placeholder="Nhập số lít" min="0" step="any">
+    <span class="unit">lít</span>
+  </div>
+</div>
+
+<button class="btn-calc" onclick="calculate()">Tính Liều Lượng →</button>
+
+<div class="results" id="results">
+  <div class="results-label">Kết quả</div>
+  <div id="resultsBody"></div>
+</div>
+
+<script>
+const UNITS = ["chai", "gói", "ml", "g", "lít", "viên", "cc"];
+let rxList = [];
+let _id = 1;
+const uid = () => _id++;
+
+function esc(s) {
+  return String(s ?? "")
+    .replace(/&/g,"&amp;").replace(/"/g,"&quot;")
+    .replace(/</g,"&lt;").replace(/>/g,"&gt;");
+}
+
+function unitOpts(sel) {
+  return UNITS.map(u => `<option${u===sel?" selected":""}>${u}</option>`).join("");
+}
+
+function render() {
+  document.getElementById("prescriptions").innerHTML = rxList.map((rx, idx) => `
+    <div class="card">
+      <div class="rx-header">
+        <input class="rx-name-input" placeholder="Tên đơn (vd: Anh Trung)"
+          value="${esc(rx.name)}"
+          oninput="setRx(${rx.id},'name',this.value)">
+        <span class="badge">Đơn #${idx+1}</span>
+        <button class="btn-delete-rx" onclick="removeRx(${rx.id})">🗑</button>
+      </div>
+      ${rx.ings.map(ing => `
+        <div class="ing-row">
+          <input class="inp" placeholder="Tên thuốc" value="${esc(ing.name)}"
+            oninput="setIng(${rx.id},${ing.id},'name',this.value)">
+          <input type="number" class="inp" placeholder="Lượng" min="0" step="any" value="${esc(ing.amount)}"
+            oninput="setIng(${rx.id},${ing.id},'amount',this.value)">
+          <select class="inp" onchange="setIng(${rx.id},${ing.id},'unit',this.value)">
+            ${unitOpts(ing.unit)}
+          </select>
+          <button class="btn-del-ing" onclick="removeIng(${rx.id},${ing.id})">×</button>
+        </div>
+      `).join("")}
+      <button class="btn-add-ing" onclick="addIng(${rx.id})">＋ Thêm thành phần</button>
+      <div class="total-row">
+        <span class="lbl">Tổng lít / đơn</span>
+        <input type="number" class="inp" placeholder="500" min="0" step="any"
+          value="${esc(rx.totalLit)}"
+          oninput="setRx(${rx.id},'totalLit',this.value)">
+        <span class="unit">lít</span>
+      </div>
+    </div>
+  `).join("");
+}
+
+function addRx(name="", totalLit="", ings=null) {
+  const id = uid();
+  rxList.push({ id, name, totalLit, ings: ings || [{ id: uid(), name:"", amount:"", unit:"chai" }] });
+  render();
+}
+function removeRx(id) { rxList = rxList.filter(r => r.id !== id); render(); }
+function setRx(id, k, v) { rxList = rxList.map(r => r.id===id ? {...r,[k]:v} : r); }
+function addIng(rxId) {
+  rxList = rxList.map(r => r.id===rxId ? {...r, ings:[...r.ings,{id:uid(),name:"",amount:"",unit:"chai"}]} : r);
+  render();
+}
+function removeIng(rxId, ingId) {
+  rxList = rxList.map(r => r.id===rxId ? {...r, ings:r.ings.filter(i=>i.id!==ingId)} : r);
+  render();
+}
+function setIng(rxId, ingId, k, v) {
+  rxList = rxList.map(r => r.id===rxId ? {...r, ings:r.ings.map(i=>i.id===ingId?{...i,[k]:v}:i)} : r);
+}
+
+function fmt(n) { return Number.isInteger(n) ? n : parseFloat(n.toFixed(3)); }
+
+function calculate() {
+  const actual = parseFloat(document.getElementById("actualWater").value);
+  if (!actual || actual <= 0) { alert("Vui lòng nhập số lít nước thực tế!"); return; }
+
+  const res = rxList.map((rx, idx) => {
+    const total = parseFloat(rx.totalLit);
+    if (!total || total <= 0) return null;
+    const mult = actual / total;
+    const items = rx.ings
+      .filter(i => i.name && parseFloat(i.amount))
+      .map(i => ({ name: i.name, val: parseFloat(i.amount)*mult, unit: i.unit }));
+    return { name: rx.name || `Đơn #${idx+1}`, mult, items };
+  }).filter(Boolean);
+
+  if (!res.length) { alert("Không có dữ liệu hợp lệ!"); return; }
+
+  document.getElementById("resultsBody").innerHTML = res.map(rx => `
+    <div class="rx-result">
+      <div class="rx-result-name">${esc(rx.name)}</div>
+      <div class="rx-multiplier">${fmt(rx.mult)}× <span>đơn gốc</span></div>
+      ${rx.items.map(it => `
+        <div class="ing-result">
+          <span>${esc(it.name)}</span>
+          <strong>${fmt(it.val)} ${esc(it.unit)}</strong>
+        </div>
+      `).join("")}
+    </div>
+  `).join("");
+
+  const el = document.getElementById("results");
+  el.classList.add("show");
+  el.scrollIntoView({ behavior:"smooth" });
+}
+
+// Ví dụ mặc định
+addRx("Anh Trung", "500", [
+  { id: uid(), name:"Boyamet", amount:"1", unit:"chai" },
+  { id: uid(), name:"Cogador", amount:"3", unit:"gói" },
+  { id: uid(), name:"F95",     amount:"250", unit:"ml" },
+]);
+</script>
+</body>
+</html>
